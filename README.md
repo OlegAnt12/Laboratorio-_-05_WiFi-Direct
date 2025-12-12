@@ -1,2 +1,354 @@
-# Laboratorio-_-05_WiFi-Direct
-Laboratorio _#05_WiFi Direct
+# README - Laboratório WiFi Direct React Native
+
+## 🎯 Visão Geral
+
+Laboratório educacional sobre **comunicação WiFi Direct (P2P)** utilizando **React Native** e **Termite Testbed**.
+
+### Objetivo Geral
+
+Capacitar desenvolvedores na criação de **aplicações móveis com comunicação direta entre dispositivos via WiFi Direct**, sem dependência de infraestrutura de rede, usando tecnologias modernas de desenvolvimento.
+
+### Tecnologias Principais
+
+- **React Native** - Framework cross-platform
+- **TypeScript** - Type-safe development
+- **Android API** - Suporte WiFi Direct
+- **Termite Testbed** - Emulação de redes P2P
+- **Node.js/npm** - Gerenciamento de dependências
+
+---
+
+## 📚 Estrutura do Laboratório
+
+### Exercício I: Detecção de Dispositivos Próximos
+
+**Objetivo:** Implementar scanner de dispositivos WiFi Direct próximos
+
+- Descoberta de peers via WiFi Direct
+- Visualização em tempo real de força de sinal
+- Interface interativa de scanning
+- Simulação com Termite
+
+**Componentes:**
+- `PeerScanner.tsx` - UI para listagem
+- `DiscoveryService.ts` - Lógica de descoberta
+- `ExerciseIScreen.tsx` - Tela principal
+
+### Exercício II: Formação de Grupos e Comunicação
+
+**Objetivo:** Implementar comunicação P2P entre grupos de dispositivos
+
+- Formação de grupos WiFi Direct
+- Eleição automática de Group Owner
+- Interface de chat P2P
+- Gerenciamento de múltiplas conexões
+
+**Componentes:**
+- `MsgSender.tsx` - UI para mensagens
+- `GroupManagerService.ts` - Gerenciamento de grupos
+- `MessagingService.ts` - Troca de mensagens
+- `ExerciseIIScreen.tsx` - Tela principal
+
+---
+
+## 📂 Estrutura de Pastas
+
+```
+Laboratorio-_-05_WiFi-Direct/
+│
+├── docs/                          # Documentação
+│   ├── ARCHITECTURE.md            # Arquitetura do projeto
+│   ├── WIFI_DIRECT_GUIDE.md      # Guia conceitual WiFi Direct
+│   ├── TERMITE_API.md            # Referência API Termite
+│   ├── SETUP.md                  # Configuração ambiente
+│   └── PHASE_1_CHECKLIST.md      # Checklist Fase 1
+│
+├── src/                          # Código fonte React Native
+│   ├── components/               # Componentes React
+│   │   ├── PeerScanner.tsx
+│   │   └── MsgSender.tsx
+│   │
+│   ├── services/                 # Lógica de negócio
+│   │   ├── TermiteService.ts
+│   │   ├── DiscoveryService.ts
+│   │   ├── GroupManagerService.ts
+│   │   └── MessagingService.ts
+│   │
+│   ├── screens/                  # Telas da aplicação
+│   │   ├── ExerciseIScreen.tsx
+│   │   └── ExerciseIIScreen.tsx
+│   │
+│   ├── types/
+│   │   └── index.ts              # Tipos TypeScript (80+ interfaces)
+│   │
+│   └── App.tsx                   # Entry point
+│
+├── android/                      # Código nativo Android
+│   └── app/src/main/java/com/wifidirect/
+│       └── TermiteModule.java    # Bridge React Native ↔ Termite
+│
+├── scripts/                      # Scripts de automação
+│   ├── scenario1-beacons.termite
+│   ├── scenario2-meeting.termite
+│   └── scenario3-group.termite
+│
+├── tests/                        # Testes automatizados
+│   ├── integration/
+│   └── scenarios/
+│
+├── package.json                  # Dependências Node
+├── tsconfig.json                 # Configuração TypeScript
+├── .eslintrc.js                  # Linter configuration
+├── .gitignore                    # Git ignore rules
+└── README.md                     # Este arquivo
+```
+
+---
+
+## 🚀 Quick Start
+
+### Pré-requisitos
+
+```bash
+# Versões mínimas recomendadas
+node --version     # v18.0.0+
+npm --version      # 8.0.0+
+java -version      # OpenJDK 17+
+```
+
+### 1. Configuração Inicial
+
+```bash
+# Clonar repositório
+git clone https://github.com/OlegAnt12/Laboratorio-_-05_WiFi-Direct
+cd Laboratorio-_-05_WiFi-Direct
+
+# Instalar dependências
+npm install
+
+# Verificar instalação
+npm list react-native
+```
+
+### 2. Configurar Android SDK & Emuladores
+
+Seguir guia completo em [docs/SETUP.md](docs/SETUP.md)
+
+```bash
+# Variáveis de ambiente
+export ANDROID_HOME="$HOME/Android/Sdk"
+export PATH="$PATH:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools"
+
+# Criar emuladores
+$ANDROID_HOME/tools/bin/avdmanager create avd \
+  -n "wfd_device_1" \
+  -k "system-images;android;34;google_apis"
+```
+
+### 3. Instalar Termite Testbed
+
+```bash
+# Download (substitua com URL real)
+wget https://example.com/termite-sdk-linux.tar.gz
+tar -xzf termite-sdk-linux.tar.gz -C ~/Android/
+
+# Adicionar ao PATH
+export PATH="$PATH:$HOME/Android/termite/bin"
+```
+
+### 4. Iniciar Serviços
+
+```bash
+# Terminal 1: Termite Daemon
+termited -daemon -port 9999
+
+# Terminal 2: Emulador 1
+$ANDROID_HOME/emulator/emulator -avd wfd_device_1 -no-boot-anim
+
+# Terminal 3: Emulador 2
+$ANDROID_HOME/emulator/emulator -avd wfd_device_2 -no-boot-anim
+
+# Terminal 4: React Native Dev Server
+npm start
+
+# Terminal 5: Compilar e rodar
+npm run android
+```
+
+---
+
+## 📖 Documentação
+
+### Para Entender os Conceitos
+
+1. **Iniciante?** → Comece com [docs/WIFI_DIRECT_GUIDE.md](docs/WIFI_DIRECT_GUIDE.md)
+2. **Arquitetura?** → Veja [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+3. **Termite?** → Consulte [docs/TERMITE_API.md](docs/TERMITE_API.md)
+
+### Para Configurar o Ambiente
+
+→ Seguir [docs/SETUP.md](docs/SETUP.md) passo-a-passo
+
+### Progresso do Laboratório
+
+→ Ver [docs/PHASE_1_CHECKLIST.md](docs/PHASE_1_CHECKLIST.md)
+
+---
+
+## 🎓 Fases de Implementação
+
+### Fase 1: Conceitos Fundamentais ✓ COMPLETO
+
+**Status:** ✅ Documentação, Estrutura, Tipos
+
+- [x] Estudar WiFi Direct P2P
+- [x] Compreender Termite Testbed
+- [x] Definir arquitetura projeto
+- [x] Criar tipos TypeScript
+- [x] Documentação técnica
+
+**Saiba mais:** [docs/PHASE_1_CHECKLIST.md](docs/PHASE_1_CHECKLIST.md)
+
+### Fase 2: Implementação Básica (Exercício I) ⏳ EM PROGRESSO
+
+**Objetivo:** Descoberta de dispositivos
+
+- [ ] TermiteService - Integração com Termite
+- [ ] DiscoveryService - Lógica de descoberta
+- [ ] PeerScanner.tsx - Componente visual
+- [ ] ExerciseIScreen.tsx - Tela do exercício
+- [ ] TermiteModule.java - Bridge nativa
+
+**Duração estimada:** 2 semanas
+
+### Fase 3: Comunicação Avançada (Exercício II) ⏳ PENDENTE
+
+**Objetivo:** Grupos e mensagens P2P
+
+- [ ] GroupManagerService - Gerenciamento de grupos
+- [ ] MessagingService - Troca de mensagens
+- [ ] MsgSender.tsx - Componente de chat
+- [ ] ExerciseIIScreen.tsx - Tela do exercício
+- [ ] Testes integração
+
+**Duração estimada:** 2 semanas
+
+### Fase 4: Cenários & Testes ⏳ PENDENTE
+
+**Objetivo:** Validação completa
+
+- [ ] Cenário 1: Rua com Beacons
+- [ ] Cenário 2: Encontro de Dispositivos
+- [ ] Cenário 3: Comunicação em Grupo
+- [ ] Suite de testes automatizados
+- [ ] Documentação final
+
+**Duração estimada:** 1-2 semanas
+
+---
+
+## 🛠️ Desenvolvimento
+
+### Scripts Disponíveis
+
+```bash
+# Iniciar dev server
+npm start
+
+# Compilar e rodar no Android
+npm run android
+
+# Linting
+npm run lint
+
+# Type checking
+npm run type-check
+
+# Testes
+npm test
+
+# Build para produção
+npm run build:android
+```
+
+### Código Style
+
+- **Linguagem:** TypeScript strict mode
+- **Formatter:** Prettier (via ESLint)
+- **Padrões:** Functional components, React Hooks
+
+---
+
+## 🔗 Integrações
+
+### React Navigation
+
+Framework para navegação entre telas (Exercício I e II)
+
+### Native Modules
+
+Bridge entre JavaScript e código Android nativo
+
+### Termite Testbed
+
+Comunicação via TCP socket com daemon Termite
+
+---
+
+## 📋 Checklist do Desenvolvedor
+
+Antes de fazer commit:
+
+- [ ] Código passa ESLint (`npm run lint`)
+- [ ] Tipos TypeScript são válidos (`npm run type-check`)
+- [ ] Testes passam (`npm test`)
+- [ ] Documentação atualizada
+- [ ] Nenhum console.log em produção
+- [ ] Imports organizados
+
+---
+
+## 📚 Recursos Adicionais
+
+### Documentação Oficial
+
+- [React Native](https://reactnative.dev/docs/getting-started)
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+- [Android WiFi Direct](https://developer.android.com/guide/topics/connectivity/wifi-direct)
+- [IEEE 802.11](https://standards.ieee.org/ieee/802.11/)
+
+---
+
+## 👥 Contribuindo
+
+### Como Contribuir
+
+1. Fork o projeto
+2. Criar branch (`git checkout -b feature/nova-feature`)
+3. Commit mudanças (`git commit -am 'Add nova-feature'`)
+4. Push para branch (`git push origin feature/nova-feature`)
+5. Abrir Pull Request
+
+---
+
+## 📄 Licença
+
+MIT License - Veja LICENSE file para detalhes
+
+---
+
+## 📞 Suporte
+
+Para dúvidas ou problemas:
+
+1. **Consultar documentação:** `/docs`
+2. **Buscar issues:** GitHub Issues
+3. **Criar novo issue:** Com detalhes reproduzíveis
+
+---
+
+**Versão:** 1.0.0
+**Atualizado:** 12 de Dezembro de 2025
+**Status:** 🟡 Em Desenvolvimento (Fase 1 Concluída)
+
+Iniciar com: [docs/SETUP.md](docs/SETUP.md) → [docs/WIFI_DIRECT_GUIDE.md](docs/WIFI_DIRECT_GUIDE.md) → Fase 2

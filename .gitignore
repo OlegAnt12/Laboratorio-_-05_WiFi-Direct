@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.js
+
+# React Native
+/android/app/debug/
+/android/app/release/
+/android/.gradle/
+/android/local.properties
+/android/app/build/
+/build/
+*.keystore
+
+# iOS
+/ios/Pods/
+/ios/Podfile.lock
+
+# Misc
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+/coverage/
+.nyc_output/
+
+# Build output
+/dist/
