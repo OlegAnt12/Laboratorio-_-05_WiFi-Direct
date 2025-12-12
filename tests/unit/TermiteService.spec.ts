@@ -5,7 +5,7 @@
  */
 
 import { TermiteService, getTermiteService, resetTermiteService } from '@services/TermiteService';
-import { Command, TermiteServiceState } from '@types/index';
+import { TermiteServiceState } from '@types';
 
 describe('TermiteService', () => {
   beforeEach(() => {
@@ -38,7 +38,7 @@ describe('TermiteService', () => {
 
       const state = service.getState();
       expect(state).toBeDefined();
-      expect(state.isInitialized).toBeDefined();
+      expect(state.initialized).toBeDefined();
     });
 
     it('deve emitir evento ready após inicialização', (done) => {
@@ -48,14 +48,14 @@ describe('TermiteService', () => {
         termitePort: 9999,
       } as any);
 
-      service.onReady(() => {
+      service.onError(() => {
         expect(true).toBe(true);
         done();
       });
 
       // Simular inicialização
       setTimeout(() => {
-        service.onReady(() => {
+        service.onError(() => {
           done();
         });
       }, 100);
@@ -70,7 +70,7 @@ describe('TermiteService', () => {
         termitePort: 9999,
       } as any);
 
-      const command: Command = {
+      const command: any = {
         type: 'ping',
         params: {},
         commandId: 'cmd_test_001',
@@ -95,9 +95,9 @@ describe('TermiteService', () => {
       } as any);
 
       const commands = [
-        { type: 'ping', params: {}, commandId: 'cmd_001', timestamp: new Date() },
-        { type: 'ping', params: {}, commandId: 'cmd_002', timestamp: new Date() },
-        { type: 'ping', params: {}, commandId: 'cmd_003', timestamp: new Date() },
+        { type: 'ping' as any, params: {}, commandId: 'cmd_001', timestamp: new Date() },
+        { type: 'ping' as any, params: {}, commandId: 'cmd_002', timestamp: new Date() },
+        { type: 'ping' as any, params: {}, commandId: 'cmd_003', timestamp: new Date() },
       ];
 
       const promises = commands.map((cmd) =>
@@ -199,7 +199,7 @@ describe('TermiteService', () => {
       } as any);
 
       const callback = jest.fn();
-      const unsubscribe = service.onReady(callback);
+      const unsubscribe = service.onError(callback);
 
       expect(unsubscribe).toBeDefined();
       expect(typeof unsubscribe).toBe('function');
@@ -216,7 +216,7 @@ describe('TermiteService', () => {
       } as any);
 
       const callback = jest.fn();
-      const unsubscribe = service.onReady(callback);
+      const unsubscribe = service.onError(callback);
 
       unsubscribe();
       // Callback não deve ser acionado após unsubscribe

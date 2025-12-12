@@ -21,7 +21,7 @@ import {
   WiFiDirectError,
   ErrorCode,
   DEFAULT_CONFIG,
-} from '@types/index';
+} from '@types';
 import { TermiteService } from './TermiteService';
 
 /**
@@ -133,12 +133,12 @@ export class DiscoveryService extends EventEmitter {
       this.state.isRunning = false;
 
       if (this.discoveryTimer) {
-        clearInterval(this.discoveryTimer);
+        clearInterval(this.discoveryTimer as any);
         this.discoveryTimer = null;
       }
 
       if (this.peerTimeoutTimer) {
-        clearInterval(this.peerTimeoutTimer);
+        clearInterval(this.peerTimeoutTimer as any);
         this.peerTimeoutTimer = null;
       }
 
@@ -208,7 +208,7 @@ export class DiscoveryService extends EventEmitter {
 
     if (existingPeer) {
       // Atualizar peer existente
-      existingPeer.status = 'online';
+      existingPeer.status = 'nearby';
       existingPeer.lastSeen = new Date();
     }
 
@@ -223,7 +223,7 @@ export class DiscoveryService extends EventEmitter {
 
     const peer = this.state.peers.find((p) => p.id === peerId);
     if (peer) {
-      peer.status = 'offline';
+      peer.status = 'lost';
     }
 
     this.emit('peer-lost', { peerId, timestamp: new Date() });
@@ -239,11 +239,11 @@ export class DiscoveryService extends EventEmitter {
     this.state.peers.forEach((peer) => {
       const timeSinceLastSeen = now.getTime() - peer.lastSeen.getTime();
 
-      if (timeSinceLastSeen > timeoutMs && peer.status === 'online') {
+      if (timeSinceLastSeen > timeoutMs && peer.status === 'nearby') {
         console.log(
           `[DiscoveryService] Peer timeout: ${peer.id} (${timeSinceLastSeen}ms > ${timeoutMs}ms)`
         );
-        peer.status = 'offline';
+        peer.status = 'lost';
         this.emit('peer-timeout', { peerId: peer.id, timestamp: now });
       }
     });
@@ -268,7 +268,7 @@ export class DiscoveryService extends EventEmitter {
    */
   filterBySignalStrength(minimumRssi: number): Peer[] {
     return this.state.peers.filter(
-      (p) => p.signalStrength >= minimumRssi && p.status === 'online'
+      (p) => p.signalStrength >= minimumRssi && p.status === 'nearby'
     );
   }
 

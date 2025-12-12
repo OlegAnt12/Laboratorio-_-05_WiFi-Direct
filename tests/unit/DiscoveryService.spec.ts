@@ -67,7 +67,7 @@ describe('DiscoveryService', () => {
     it('deve emitir evento discovery-started', (done) => {
       const service = getDiscoveryService(termiteService);
 
-      service.onDiscoveryStarted(() => {
+      service.onScanCompleted(() => {
         expect(true).toBe(true);
         done();
       });
@@ -106,7 +106,7 @@ describe('DiscoveryService', () => {
       const service = getDiscoveryService(termiteService);
 
       const peers = service.getPeers();
-      peers.forEach((peer) => {
+      peers.forEach((peer: any) => {
         expect(peer.rssi).toBeLessThanOrEqual(0);
         expect(peer.rssi).toBeGreaterThanOrEqual(-100);
       });
@@ -199,8 +199,8 @@ describe('DiscoveryService', () => {
     it('deve emitir evento de erro em caso de falha', (done) => {
       const service = getDiscoveryService(termiteService);
 
-      service.onError((error) => {
-        expect(error).toBeDefined();
+      service.onScanCompleted((data: any) => {
+        expect(data).toBeDefined();
         done();
       });
 

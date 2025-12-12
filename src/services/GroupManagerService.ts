@@ -19,7 +19,7 @@ import {
   WiFiDirectError,
   ErrorCode,
   DEFAULT_CONFIG,
-} from '@types/index';
+} from '@types';
 import { TermiteService } from './TermiteService';
 
 /**
@@ -62,7 +62,7 @@ export class GroupManagerService extends EventEmitter {
       if (this.activeGroupId) {
         throw new WiFiDirectError(
           'Já existe um grupo ativo. Dissolva-o antes de criar um novo.',
-          ErrorCode.INVALID_PEER
+          ErrorCode.GROUP_CREATION_FAILED
         );
       }
 
@@ -70,7 +70,7 @@ export class GroupManagerService extends EventEmitter {
 
       // Executar comando de criação de grupo via TermiteService
       const result = await this.termiteService.executeCommand({
-        type: 'create_group',
+        type: 'create_group' as any,
         params: {
           groupName: config.groupName,
           passphrase: config.passphrase || this.generatePassphrase(),
@@ -83,19 +83,9 @@ export class GroupManagerService extends EventEmitter {
       // Criar objeto Group
       const group: Group = {
         id: `group_${Date.now()}`,
-        owner: {
-          id: 'device_local',
-          name: 'LocalDevice',
-          macAddress: '00:00:00:00:00:00',
-        },
+        owner: 'device_local',
         name: config.groupName,
-        members: [
-          {
-            id: 'device_local',
-            name: 'LocalDevice',
-            macAddress: '00:00:00:00:00:00',
-          },
-        ],
+        members: [],
         isGroupOwner: true,
         isActive: true,
         goIpAddress: '192.168.49.1',
@@ -104,6 +94,7 @@ export class GroupManagerService extends EventEmitter {
         channelWidth: config.channelWidth || 20,
         password: config.passphrase || '',
         persistent: config.persistent || false,
+        createdAt: new Date(),
       };
 
       // Armazenar grupo
@@ -141,7 +132,7 @@ export class GroupManagerService extends EventEmitter {
       if (this.activeGroupId) {
         throw new WiFiDirectError(
           'Já está conectado a um grupo. Desconecte antes de conectar a outro.',
-          ErrorCode.INVALID_PEER
+          ErrorCode.GROUP_JOIN_FAILED
         );
       }
 
@@ -151,7 +142,7 @@ export class GroupManagerService extends EventEmitter {
 
       // Executar comando de conexão ao grupo
       await this.termiteService.executeCommand({
-        type: 'connect_to_group',
+        type: 'connect_to_peer' as any,
         params: {
           groupId,
           peerId: peer.id,
@@ -163,9 +154,9 @@ export class GroupManagerService extends EventEmitter {
       // Criar objeto Group (este dispositivo é cliente)
       const group: Group = {
         id: groupId,
-        owner: peer,
+        owner: peer.id,
         name: `Grupo de ${peer.name}`,
-        members: [peer],
+        members: [],
         isGroupOwner: false,
         isActive: true,
         goIpAddress: '192.168.49.0',
@@ -174,6 +165,7 @@ export class GroupManagerService extends EventEmitter {
         channelWidth: 20,
         password: '',
         persistent: false,
+        createdAt: new Date(),
       };
 
       // Armazenar grupo
@@ -214,14 +206,14 @@ export class GroupManagerService extends EventEmitter {
       if (!this.activeGroupId) {
         throw new WiFiDirectError(
           'Nenhum grupo ativo',
-          ErrorCode.INVALID_PEER
+          ErrorCode.PEER_NOT_FOUND
         );
       }
 
       if (!this.isGroupOwner) {
         throw new WiFiDirectError(
           'Apenas Group Owner pode adicionar membros',
-          ErrorCode.INVALID_PEER
+          ErrorCode.PEER_NOT_FOUND
         );
       }
 
@@ -241,7 +233,7 @@ export class GroupManagerService extends EventEmitter {
 
       // Executar comando
       await this.termiteService.executeCommand({
-        type: 'add_group_member',
+        type: 'connect_to_peer' as any,
         params: {
           groupId: this.activeGroupId,
           peerId: peer.id,
@@ -279,14 +271,14 @@ export class GroupManagerService extends EventEmitter {
       if (!this.activeGroupId) {
         throw new WiFiDirectError(
           'Nenhum grupo ativo',
-          ErrorCode.INVALID_PEER
+          ErrorCode.PEER_NOT_FOUND
         );
       }
 
       if (!this.isGroupOwner) {
         throw new WiFiDirectError(
           'Apenas Group Owner pode remover membros',
-          ErrorCode.INVALID_PEER
+          ErrorCode.PEER_NOT_FOUND
         );
       }
 
@@ -299,7 +291,7 @@ export class GroupManagerService extends EventEmitter {
 
       // Executar comando
       await this.termiteService.executeCommand({
-        type: 'remove_group_member',
+        type: 'disconnect' as any,
         params: {
           groupId: this.activeGroupId,
           peerId,
@@ -336,7 +328,7 @@ export class GroupManagerService extends EventEmitter {
       if (!this.activeGroupId) {
         throw new WiFiDirectError(
           'Nenhum grupo ativo',
-          ErrorCode.INVALID_PEER
+          ErrorCode.PEER_NOT_FOUND
         );
       }
 
@@ -349,7 +341,7 @@ export class GroupManagerService extends EventEmitter {
 
       // Executar comando
       await this.termiteService.executeCommand({
-        type: 'dissolve_group',
+        type: 'destroy_group' as any,
         params: {
           groupId,
         },
@@ -388,7 +380,7 @@ export class GroupManagerService extends EventEmitter {
       if (!this.activeGroupId) {
         throw new WiFiDirectError(
           'Nenhum grupo ativo',
-          ErrorCode.INVALID_PEER
+          ErrorCode.PEER_NOT_FOUND
         );
       }
 
@@ -405,7 +397,7 @@ export class GroupManagerService extends EventEmitter {
       } else {
         // Executar comando
         await this.termiteService.executeCommand({
-          type: 'leave_group',
+          type: 'disconnect' as any,
           params: {
             groupId,
           },
@@ -505,7 +497,7 @@ export class GroupManagerService extends EventEmitter {
    */
   private stopMembershipMonitoring(): void {
     if (this.groupMembershipTimer) {
-      clearInterval(this.groupMembershipTimer);
+      clearInterval(this.groupMembershipTimer as any);
       this.groupMembershipTimer = null;
     }
   }

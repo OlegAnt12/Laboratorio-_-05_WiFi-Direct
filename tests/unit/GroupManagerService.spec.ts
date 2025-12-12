@@ -6,7 +6,7 @@
 
 import { GroupManagerService, getGroupManagerService, resetGroupManagerService } from '@services/GroupManagerService';
 import { TermiteService, getTermiteService } from '@services/TermiteService';
-import { GroupConfig } from '@types/index';
+import { Peer } from '@types';
 
 describe('GroupManagerService', () => {
   let termiteService: TermiteService;
@@ -32,7 +32,7 @@ describe('GroupManagerService', () => {
     it('deve criar grupo com configuração válida', async () => {
       const service = getGroupManagerService(termiteService);
 
-      const config: GroupConfig = {
+      const config: any = {
         groupName: 'Test Group',
         passphrase: 'password123',
         frequency: 2412,
@@ -98,11 +98,14 @@ describe('GroupManagerService', () => {
     it('deve adicionar membro ao grupo', async () => {
       const service = getGroupManagerService(termiteService);
 
-      const mockPeer = {
+      const mockPeer: Peer = {
         id: 'peer_001',
         name: 'Device 1',
         macAddress: 'AA:BB:CC:DD:EE:FF',
-        rssi: -50,
+        signalStrength: -50,
+        status: 'nearby',
+        lastSeen: new Date(),
+        wfdCapable: true,
       };
 
       try {

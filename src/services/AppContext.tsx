@@ -27,8 +27,8 @@ import {
   getDiscoveryService,
   getGroupManagerService,
   getMessagingService,
-} from '@services';
-import { TermiteServiceState, WiFiDirectError, AppConfig, DEFAULT_CONFIG } from '@types/index';
+} from '@services/index';
+import { TermiteServiceState, WiFiDirectError, AppConfig, DEFAULT_CONFIG } from '@types';
 
 /**
  * Interface do contexto
