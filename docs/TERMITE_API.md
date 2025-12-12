@@ -1,5 +1,18 @@
 # Documentação da API Termite Testbed
 
+## ⚠️ Documentação Oficial
+
+**Consulte a documentação oficial do Termite:**  
+→ https://nuno-santos.github.io/termite/
+
+Este documento é uma **adaptação para React Native** da documentação oficial.  
+Para informações atualizadas e completas, sempre consulte a fonte oficial.
+
+**Relação com documentação oficial:**  
+→ Ver: [TERMITE_REFERENCE.md](TERMITE_REFERENCE.md)
+
+---
+
 ## Tabela de Conteúdos
 1. [Introdução ao Termite](#introdução-ao-termite)
 2. [Instalação](#instalação)

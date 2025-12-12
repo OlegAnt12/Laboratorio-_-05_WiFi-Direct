@@ -189,6 +189,11 @@ npm run android
 
 → Seguir [docs/SETUP.md](docs/SETUP.md) passo-a-passo
 
+### Documentação Oficial do Termite
+
+→ Consulte: https://nuno-santos.github.io/termite/  
+→ Referência do projeto: [docs/TERMITE_REFERENCE.md](docs/TERMITE_REFERENCE.md)
+
 ### Progresso do Laboratório
 
 → Ver [docs/PHASE_1_CHECKLIST.md](docs/PHASE_1_CHECKLIST.md)
