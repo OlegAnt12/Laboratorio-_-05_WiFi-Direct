@@ -65,22 +65,28 @@ Laboratorio-_-05_WiFi-Direct/
 │   ├── PHASE_1_CHECKLIST.md      # Checklist Fase 1 ✅
 │   ├── PHASE_1_SUMMARY.md        # Resumo Fase 1 ✅
 │   ├── PHASE_2_SUMMARY.md        # Resumo Fase 2 ✅
+│   ├── PHASE_2_CONCLUSION.md     # Conclusão Fase 2 ✅
+│   ├── PHASE_3_SUMMARY.md        # Resumo Fase 3 ✅
 │   └── TYPES_REFERENCE.md        # Referência tipos (80+)
 │
 ├── src/                          # Código fonte React Native
 │   ├── components/               # Componentes React
 │   │   ├── PeerScanner.tsx      # ✅ Fase 2 - Lista de peers
-│   │   └── index.ts             # ✅ Fase 2
+│   │   ├── MsgSender.tsx        # ✅ Fase 3 - Interface chat
+│   │   └── index.ts             # ✅ Fase 2/3
 │   │
 │   ├── services/                 # Lógica de negócio
 │   │   ├── TermiteService.ts    # ✅ Fase 2 - Bridge Termite
 │   │   ├── DiscoveryService.ts  # ✅ Fase 2 - Descoberta peers
-│   │   ├── AppContext.tsx       # ✅ Fase 2 - Estado global
-│   │   └── index.ts             # ✅ Fase 2
+│   │   ├── AppContext.tsx       # ✅ Fase 2/3 - Estado global
+│   │   ├── GroupManagerService.ts # ✅ Fase 3 - Gerenciar grupos
+│   │   ├── MessagingService.ts  # ✅ Fase 3 - P2P messaging
+│   │   └── index.ts             # ✅ Fase 2/3
 │   │
 │   ├── screens/                  # Telas da aplicação
 │   │   ├── ExerciseIScreen.tsx  # ✅ Fase 2 - Descoberta
-│   │   └── index.ts             # ✅ Fase 2
+│   │   ├── ExerciseIIScreen.tsx # ✅ Fase 3 - Grupos & Chat
+│   │   └── index.ts             # ✅ Fase 2/3
 │   │
 │   ├── types/
 │   │   └── index.ts              # ✅ Fase 1 - 80+ tipos
@@ -91,7 +97,7 @@ Laboratorio-_-05_WiFi-Direct/
 │   │   ├── Format.ts
 │   │   └── index.ts
 │   │
-│   └── App.tsx                   # ✅ Fase 2 - Entry point
+│   └── App.tsx                   # ✅ Fase 2/3 - Entry point + menu
 │
 ├── android/                      # Código nativo Android
 │   └── app/src/main/java/com/wifidirect/
@@ -112,6 +118,56 @@ Laboratorio-_-05_WiFi-Direct/
 ├── .gitignore                    # Git ignore rules
 └── README.md                     # Este arquivo
 ```
+
+---
+
+## � Progresso do Laboratório
+
+### Fase 1: Conceitos Fundamentais ✅
+- **Status**: Completo (100%)
+- **Arquivos**: 9 documentos + 80+ tipos TypeScript
+- **Commits**: 1
+- **Tempo**: ~5h
+- **Conteúdo**: Arquitetura, conceitos WiFi Direct, referências API
+
+### Fase 2: Implementação Básica ✅
+- **Status**: Completo (100%)
+- **Arquivos**: 11 arquivos (~1.800 linhas)
+- **Serviços**: TermiteService, DiscoveryService, AppContext
+- **Componentes**: PeerScanner, ExerciseIScreen
+- **Commits**: 3
+- **Tempo**: ~8h
+- **Recursos**: Descoberta de peers, scanning em tempo real, RSSI
+
+### Fase 3: Comunicação Avançada ⏳ (IN PROGRESS)
+- **Status**: Completo (100%)
+- **Arquivos**: 4 novos (~1.400 linhas)
+- **Serviços**: GroupManagerService, MessagingService
+- **Componentes**: MsgSender
+- **Telas**: ExerciseIIScreen
+- **Commits**: 1
+- **Tempo**: ~6h
+- **Recursos**: Grupos WiFi Direct, P2P messaging, chat UI
+
+### Fase 4: Cenários & Testes ⏳ (PLANNED)
+- **Status**: Não iniciado (0%)
+- **Objetivo**: Testes integrados, cenários complexos, stress tests
+- **Tempo Estimado**: ~8h
+
+---
+
+## 🎓 Matriz de Competências
+
+| Competência | Fase 1 | Fase 2 | Fase 3 | Fase 4 |
+|-------------|--------|--------|--------|--------|
+| WiFi Direct Conceitos | ✅ | ✅ | ✅ | ✅ |
+| React Native | ✅ | ✅ | ✅ | ✅ |
+| TypeScript | ✅ | ✅ | ✅ | ✅ |
+| Descoberta de Peers | - | ✅ | ✅ | ✅ |
+| Formação de Grupos | - | - | ✅ | ✅ |
+| Messaging P2P | - | - | ✅ | ✅ |
+| Persistência | - | - | - | ✅ |
+| Testes Integrados | - | - | - | ✅ |
 
 ---
 
@@ -194,10 +250,12 @@ npm run android
 1. **Iniciante?** → Comece com [docs/WIFI_DIRECT_GUIDE.md](docs/WIFI_DIRECT_GUIDE.md)
 2. **Arquitetura?** → Veja [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 3. **Termite?** → Consulte [docs/TERMITE_API.md](docs/TERMITE_API.md)
+4. **Fase 3?** → Veja [docs/PHASE_3_SUMMARY.md](docs/PHASE_3_SUMMARY.md)
 
 ### Para Configurar o Ambiente
 
 → Seguir [docs/SETUP.md](docs/SETUP.md) passo-a-passo
+
 
 ### Documentação Oficial do Termite
 

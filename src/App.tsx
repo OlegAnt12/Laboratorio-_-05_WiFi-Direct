@@ -2,7 +2,11 @@
  * App.tsx
  * 
  * Componente raiz da aplicação React Native.
- * Configura navegação, provê contexto global e inicializa serviços.
+ * Configura navegação entre exercícios, provê contexto global e inicializa serviços.
+ * 
+ * Exercícios:
+ * - Exercício I: Descoberta de Peers WiFi Direct
+ * - Exercício II: Grupos WiFi Direct e P2P Messaging
  */
 
 import React, { useEffect, useState } from 'react';
@@ -14,16 +18,117 @@ import {
   StyleSheet,
   ActivityIndicator,
   Alert,
+  TouchableOpacity,
 } from 'react-native';
 import { AppContextProvider, useAppContext } from '@services/AppContext';
+import { ExerciseIScreen, ExerciseIIScreen } from '@screens/index';
+
+type ExerciseType = 'menu' | 'exercise-i' | 'exercise-ii';
+
+/**
+ * Componente de menu principal
+ */
+function MenuScreen({ onSelectExercise }: { onSelectExercise: (exercise: ExerciseType) => void }) {
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView style={styles.content}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.title}>Laboratório WiFi Direct</Text>
+          <Text style={styles.subtitle}>Fase 2 & 3: Descoberta e Comunicação Avançada</Text>
+        </View>
+
+        {/* Exercícios */}
+        <View style={styles.exerciseCard}>
+          <View style={styles.exerciseHeader}>
+            <Text style={styles.exerciseTitle}>Exercício I</Text>
+            <Text style={styles.exerciseBadge}>Fase 2</Text>
+          </View>
+          <Text style={styles.exerciseDescription}>
+            Descoberta de Peers WiFi Direct
+          </Text>
+          <Text style={styles.exerciseDetails}>
+            Digitalizar e descobrir dispositivos WiFi Direct próximos usando o Termite Testbed.
+            Visualizar informações de peers como MAC, RSSI e distância estimada.
+          </Text>
+          <TouchableOpacity
+            style={styles.exerciseButton}
+            onPress={() => onSelectExercise('exercise-i')}
+          >
+            <Text style={styles.buttonText}>Iniciar Exercício I</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.exerciseCard}>
+          <View style={styles.exerciseHeader}>
+            <Text style={styles.exerciseTitle}>Exercício II</Text>
+            <Text style={[styles.exerciseBadge, { backgroundColor: '#FF9500' }]}>Fase 3</Text>
+          </View>
+          <Text style={styles.exerciseDescription}>
+            Grupos WiFi Direct e P2P Messaging
+          </Text>
+          <Text style={styles.exerciseDetails}>
+            Criar grupos WiFi Direct, gerenciar membros, e trocar mensagens entre peers.
+            Implementar comunicação P2P com confirmação de entrega.
+          </Text>
+          <TouchableOpacity
+            style={styles.exerciseButton}
+            onPress={() => onSelectExercise('exercise-ii')}
+          >
+            <Text style={styles.buttonText}>Iniciar Exercício II</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Info */}
+        <View style={styles.infoCard}>
+          <Text style={styles.infoTitle}>Sobre este Laboratório</Text>
+          <Text style={styles.infoText}>
+            Laboratório prático de WiFi Direct em React Native com integração ao Termite Testbed.
+          </Text>
+          <Text style={styles.infoText}>
+            • Fase 1: Conceitos Fundamentais{'\n'}
+            • Fase 2: Implementação Básica (Descoberta){'\n'}
+            • Fase 3: Comunicação Avançada (Grupos e P2P){'\n'}
+            • Fase 4: Cenários e Testes (Em desenvolvimento)
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+/**
+ * Componente com botão de voltar
+ */
+function ExerciseScreen({
+  exercise,
+  onBack,
+}: {
+  exercise: ExerciseType;
+  onBack: () => void;
+}) {
+  return (
+    <View style={styles.exerciseContainer}>
+      {exercise === 'exercise-i' && <ExerciseIScreen />}
+      {exercise === 'exercise-ii' && <ExerciseIIScreen />}
+
+      {/* Botão voltar */}
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={onBack}
+      >
+        <Text style={styles.backButtonText}>← Menu</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
 
 /**
  * Componente principal da aplicação (após contexto)
  */
 function AppContent() {
-  const { isInitialized, isLoading, error, clearError, startDiscovery } =
-    useAppContext();
-  const [discoveryActive, setDiscoveryActive] = useState(false);
+  const { isInitialized, isLoading, error, clearError } = useAppContext();
+  const [currentExercise, setCurrentExercise] = useState<ExerciseType>('menu');
 
   useEffect(() => {
     // Mostrar erro se ocorrer
@@ -48,81 +153,16 @@ function AppContent() {
     );
   }
 
+  // Renderizar exercício selecionado ou menu
+  if (currentExercise === 'menu') {
+    return <MenuScreen onSelectExercise={(exercise) => setCurrentExercise(exercise)} />;
+  }
+
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.content}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Laboratório WiFi Direct</Text>
-          <Text style={styles.subtitle}>
-            Exploração de Descoberta de Dispositivos
-          </Text>
-        </View>
-
-        {/* Status */}
-        <View style={styles.statusSection}>
-          <Text style={styles.sectionTitle}>Estado do Serviço</Text>
-          <View style={styles.statusItem}>
-            <Text style={styles.label}>Inicializado:</Text>
-            <Text style={[styles.value, isInitialized && styles.success]}>
-              {isInitialized ? '✓ Sim' : '✗ Não'}
-            </Text>
-          </View>
-          <View style={styles.statusItem}>
-            <Text style={styles.label}>Descoberta Ativa:</Text>
-            <Text style={[styles.value, discoveryActive && styles.success]}>
-              {discoveryActive ? '✓ Sim' : '✗ Não'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Loading */}
-        {isLoading && (
-          <View style={styles.loadingSection}>
-            <ActivityIndicator size="large" color="#007AFF" />
-            <Text style={styles.loadingText}>Processando...</Text>
-          </View>
-        )}
-
-        {/* Instructions */}
-        <View style={styles.instructionsSection}>
-          <Text style={styles.sectionTitle}>Instruções</Text>
-          <Text style={styles.instructionText}>
-            1. Verifique se o Termite Testbed está instalado e em execução
-          </Text>
-          <Text style={styles.instructionText}>
-            2. Pressione "Iniciar Descoberta" para começar a digitalizar peers
-            WiFi Direct
-          </Text>
-          <Text style={styles.instructionText}>
-            3. Os peers descobertos serão exibidos abaixo
-          </Text>
-        </View>
-
-        {/* Peers Section */}
-        <View style={styles.peersSection}>
-          <Text style={styles.sectionTitle}>Peers Descobertos</Text>
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateText}>
-              Nenhum peer descoberto ainda
-            </Text>
-          </View>
-        </View>
-
-        {/* Info Section */}
-        <View style={styles.infoSection}>
-          <Text style={styles.sectionTitle}>Informações</Text>
-          <Text style={styles.infoText}>
-            Esta é a Fase 2 - Implementação Básica do laboratório WiFi Direct
-            React Native.
-          </Text>
-          <Text style={styles.infoText}>
-            Exercício I: Descoberta de Dispositivos WiFi Direct via Termite
-            Testbed
-          </Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    <ExerciseScreen
+      exercise={currentExercise}
+      onBack={() => setCurrentExercise('menu')}
+    />
   );
 }
 
@@ -145,113 +185,146 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F5F5F5',
   },
+
+  exerciseContainer: {
+    flex: 1,
+  },
+
   content: {
     flex: 1,
     padding: 16,
   },
+
   centerContent: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
+
   header: {
     marginBottom: 24,
     borderBottomWidth: 1,
     borderBottomColor: '#E0E0E0',
     paddingBottom: 16,
   },
+
   title: {
     fontSize: 28,
     fontWeight: 'bold',
     color: '#1A1A1A',
     marginBottom: 8,
   },
+
   subtitle: {
     fontSize: 14,
     color: '#666666',
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#1A1A1A',
-    marginBottom: 12,
-  },
-  statusSection: {
+
+  // Exercise Cards
+  exerciseCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 8,
+    borderRadius: 12,
     padding: 16,
     marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
-  statusItem: {
+
+  exerciseHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 8,
   },
-  label: {
-    fontSize: 14,
-    color: '#666666',
-  },
-  value: {
-    fontSize: 14,
-    fontWeight: '600',
+
+  exerciseTitle: {
+    fontSize: 18,
+    fontWeight: '700',
     color: '#1A1A1A',
   },
-  success: {
-    color: '#34C759',
+
+  exerciseBadge: {
+    backgroundColor: '#34C759',
+    color: '#FFFFFF',
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    fontSize: 12,
+    fontWeight: '600',
+    overflow: 'hidden',
   },
-  loadingSection: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 8,
-    padding: 24,
-    marginBottom: 16,
-    alignItems: 'center',
+
+  exerciseDescription: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#000',
+    marginBottom: 8,
   },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 14,
+
+  exerciseDetails: {
+    fontSize: 13,
     color: '#666666',
+    lineHeight: 18,
+    marginBottom: 12,
   },
-  instructionsSection: {
-    backgroundColor: '#E8F4FF',
+
+  exerciseButton: {
+    backgroundColor: '#007AFF',
     borderRadius: 8,
+    paddingVertical: 12,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
+  // Info Card
+  infoCard: {
+    backgroundColor: '#F0F8FF',
+    borderRadius: 12,
     padding: 16,
-    marginBottom: 16,
     borderLeftWidth: 4,
     borderLeftColor: '#007AFF',
   },
-  instructionText: {
-    fontSize: 13,
-    color: '#0051BA',
+
+  infoTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1A1A1A',
     marginBottom: 8,
-    lineHeight: 18,
   },
-  peersSection: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 8,
-    padding: 16,
-    marginBottom: 16,
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 120,
-  },
-  emptyStateText: {
-    fontSize: 14,
-    color: '#999999',
-  },
-  infoSection: {
-    backgroundColor: '#F9F9F9',
-    borderRadius: 8,
-    padding: 16,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-  },
+
   infoText: {
     fontSize: 13,
     color: '#666666',
-    marginBottom: 8,
     lineHeight: 18,
+    marginBottom: 8,
+  },
+
+  // Back Button
+  backButton: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    backgroundColor: '#007AFF',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    zIndex: 10,
+  },
+
+  backButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
   },
 });

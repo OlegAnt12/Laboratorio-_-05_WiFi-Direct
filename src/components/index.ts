@@ -3,3 +3,4 @@
  */
 
 export { PeerScanner } from './PeerScanner';
+export { MsgSender } from './MsgSender';

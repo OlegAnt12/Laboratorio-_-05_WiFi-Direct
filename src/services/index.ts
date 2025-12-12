@@ -15,3 +15,16 @@ export {
   getDiscoveryService,
   resetDiscoveryService,
 } from './DiscoveryService';
+
+export {
+  GroupManagerService,
+  getGroupManagerService,
+  resetGroupManagerService,
+} from './GroupManagerService';
+
+export {
+  MessagingService,
+  getMessagingService,
+  resetMessagingService,
+  MessageType,
+} from './MessagingService';

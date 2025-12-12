@@ -3,3 +3,4 @@
  */
 
 export { ExerciseIScreen } from './ExerciseIScreen';
+export { ExerciseIIScreen } from './ExerciseIIScreen';

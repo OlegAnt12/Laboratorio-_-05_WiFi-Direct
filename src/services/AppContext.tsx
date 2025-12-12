@@ -21,8 +21,12 @@ import React, {
 import {
   TermiteService,
   DiscoveryService,
+  GroupManagerService,
+  MessagingService,
   getTermiteService,
   getDiscoveryService,
+  getGroupManagerService,
+  getMessagingService,
 } from '@services';
 import { TermiteServiceState, WiFiDirectError, AppConfig, DEFAULT_CONFIG } from '@types/index';
 
@@ -33,6 +37,8 @@ interface AppContextValue {
   // Serviços
   termiteService: TermiteService | null;
   discoveryService: DiscoveryService | null;
+  groupManagerService: GroupManagerService | null;
+  messagingService: MessagingService | null;
 
   // Estado
   isInitialized: boolean;
@@ -68,6 +74,12 @@ export function AppContextProvider({
   const [discoveryService, setDiscoveryService] = useState<DiscoveryService | null>(
     null
   );
+  const [groupManagerService, setGroupManagerService] = useState<GroupManagerService | null>(
+    null
+  );
+  const [messagingService, setMessagingService] = useState<MessagingService | null>(
+    null
+  );
   const [isInitialized, setIsInitialized] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<WiFiDirectError | null>(null);
@@ -92,8 +104,16 @@ export function AppContextProvider({
         const discovery = getDiscoveryService(termite);
         setDiscoveryService(discovery);
 
+        // Criar GroupManagerService
+        const groupManager = getGroupManagerService(termite);
+        setGroupManagerService(groupManager);
+
+        // Criar MessagingService
+        const messaging = getMessagingService(termite, groupManager);
+        setMessagingService(messaging);
+
         // Registrar listeners
-        termite.onError((err) => {
+        termite.onError((err: any) => {
           console.error('[AppContext] Service error:', err);
           setError(err);
         });
@@ -213,6 +233,8 @@ export function AppContextProvider({
   const value: AppContextValue = {
     termiteService,
     discoveryService,
+    groupManagerService,
+    messagingService,
     isInitialized,
     isLoading,
     error,
@@ -257,4 +279,26 @@ export function useDiscoveryService(): DiscoveryService {
     throw new Error('DiscoveryService not initialized');
   }
   return discoveryService;
+}
+
+/**
+ * Hook para usar GroupManagerService
+ */
+export function useGroupManagerService(): GroupManagerService {
+  const { groupManagerService } = useAppContext();
+  if (!groupManagerService) {
+    throw new Error('GroupManagerService not initialized');
+  }
+  return groupManagerService;
+}
+
+/**
+ * Hook para usar MessagingService
+ */
+export function useMessagingService(): MessagingService {
+  const { messagingService } = useAppContext();
+  if (!messagingService) {
+    throw new Error('MessagingService not initialized');
+  }
+  return messagingService;
 }
