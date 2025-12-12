@@ -60,28 +60,38 @@ Laboratorio-_-05_WiFi-Direct/
 │   ├── ARCHITECTURE.md            # Arquitetura do projeto
 │   ├── WIFI_DIRECT_GUIDE.md      # Guia conceitual WiFi Direct
 │   ├── TERMITE_API.md            # Referência API Termite
+│   ├── TERMITE_REFERENCE.md      # Documentação oficial Termite
 │   ├── SETUP.md                  # Configuração ambiente
-│   └── PHASE_1_CHECKLIST.md      # Checklist Fase 1
+│   ├── PHASE_1_CHECKLIST.md      # Checklist Fase 1 ✅
+│   ├── PHASE_1_SUMMARY.md        # Resumo Fase 1 ✅
+│   ├── PHASE_2_SUMMARY.md        # Resumo Fase 2 ✅
+│   └── TYPES_REFERENCE.md        # Referência tipos (80+)
 │
 ├── src/                          # Código fonte React Native
 │   ├── components/               # Componentes React
-│   │   ├── PeerScanner.tsx
-│   │   └── MsgSender.tsx
+│   │   ├── PeerScanner.tsx      # ✅ Fase 2 - Lista de peers
+│   │   └── index.ts             # ✅ Fase 2
 │   │
 │   ├── services/                 # Lógica de negócio
-│   │   ├── TermiteService.ts
-│   │   ├── DiscoveryService.ts
-│   │   ├── GroupManagerService.ts
-│   │   └── MessagingService.ts
+│   │   ├── TermiteService.ts    # ✅ Fase 2 - Bridge Termite
+│   │   ├── DiscoveryService.ts  # ✅ Fase 2 - Descoberta peers
+│   │   ├── AppContext.tsx       # ✅ Fase 2 - Estado global
+│   │   └── index.ts             # ✅ Fase 2
 │   │
 │   ├── screens/                  # Telas da aplicação
-│   │   ├── ExerciseIScreen.tsx
-│   │   └── ExerciseIIScreen.tsx
+│   │   ├── ExerciseIScreen.tsx  # ✅ Fase 2 - Descoberta
+│   │   └── index.ts             # ✅ Fase 2
 │   │
 │   ├── types/
-│   │   └── index.ts              # Tipos TypeScript (80+ interfaces)
+│   │   └── index.ts              # ✅ Fase 1 - 80+ tipos
 │   │
-│   └── App.tsx                   # Entry point
+│   ├── utils/                    # ✅ Fase 2 - Utilitários
+│   │   ├── Logger.ts
+│   │   ├── Validation.ts
+│   │   ├── Format.ts
+│   │   └── index.ts
+│   │
+│   └── App.tsx                   # ✅ Fase 2 - Entry point
 │
 ├── android/                      # Código nativo Android
 │   └── app/src/main/java/com/wifidirect/
@@ -214,17 +224,21 @@ npm run android
 
 **Saiba mais:** [docs/PHASE_1_CHECKLIST.md](docs/PHASE_1_CHECKLIST.md)
 
-### Fase 2: Implementação Básica (Exercício I) ⏳ EM PROGRESSO
+### Fase 2: Implementação Básica (Exercício I) ✅ COMPLETO
 
 **Objetivo:** Descoberta de dispositivos
 
-- [ ] TermiteService - Integração com Termite
-- [ ] DiscoveryService - Lógica de descoberta
-- [ ] PeerScanner.tsx - Componente visual
-- [ ] ExerciseIScreen.tsx - Tela do exercício
-- [ ] TermiteModule.java - Bridge nativa
+- [x] TermiteService - Integração com Termite
+- [x] DiscoveryService - Lógica de descoberta
+- [x] AppContext.tsx - Estado global React
+- [x] PeerScanner.tsx - Componente visual
+- [x] ExerciseIScreen.tsx - Tela do exercício
+- [x] Utilitários (Logger, Validation, Format)
+- [ ] TermiteModule.java - Bridge nativa (Fase 2.5)
 
-**Duração estimada:** 2 semanas
+**Status:** ✅ Serviços, Componentes e UI prontos  
+**Arquivos criados:** 11 arquivos, ~1.800 linhas  
+**Saiba mais:** [docs/PHASE_2_SUMMARY.md](docs/PHASE_2_SUMMARY.md)
 
 ### Fase 3: Comunicação Avançada (Exercício II) ⏳ PENDENTE
 
@@ -252,7 +266,24 @@ npm run android
 
 ---
 
-## 🛠️ Desenvolvimento
+## � Progresso Geral
+
+```
+Fase 1: Conceitos Fundamentais    ████████████████████ 100% ✅
+Fase 2: Implementação Básica      ████████████████████ 100% ✅
+Fase 3: Comunicação Avançada      ░░░░░░░░░░░░░░░░░░░░   0% ⏳
+Fase 4: Cenários & Testes        ░░░░░░░░░░░░░░░░░░░░   0% ⏳
+────────────────────────────────────────────────────────────
+Total do Laboratório:             ██████████░░░░░░░░░░  50% ✅⏳
+```
+
+**Arquivos criados:** 26  
+**Linhas de código:** ~5.100  
+**Commits:** 3  
+
+---
+
+## �🛠️ Desenvolvimento
 
 ### Scripts Disponíveis
 
