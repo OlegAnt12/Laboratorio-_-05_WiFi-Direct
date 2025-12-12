@@ -1,0 +1,151 @@
+# Scenario 2: Group Formation
+# Testa formação de grupo WiFi Direct com Group Owner eleição
+# 
+# Este cenário simula:
+# - 4 dispositivos formando um grupo
+# - Eleição automática de Group Owner
+# - Adição e remoção de membros
+
+begin scenario group_formation
+
+declare device go_device {
+    mac = aa:bb:cc:dd:ff:01
+    ip = 192.168.50.1
+    port = 8769
+    role = group_owner_candidate
+}
+
+declare device client_a {
+    mac = aa:bb:cc:dd:ff:02
+    ip = 192.168.50.2
+    port = 8770
+    role = group_client
+}
+
+declare device client_b {
+    mac = aa:bb:cc:dd:ff:03
+    ip = 192.168.50.3
+    port = 8771
+    role = group_client
+}
+
+declare device client_c {
+    mac = aa:bb:cc:dd:ff:04
+    ip = 192.168.50.4
+    port = 8772
+    role = group_client
+}
+
+# Configurar discovery entre dispositivos
+action go_device wifi_direct enable {
+    mode = group_owner
+    frequency = 2412
+}
+
+action client_a wifi_direct enable {
+    mode = group_client
+    frequency = 2412
+}
+
+action client_b wifi_direct enable {
+    mode = group_client
+    frequency = 2412
+}
+
+action client_c wifi_direct enable {
+    mode = group_client
+    frequency = 2412
+}
+
+wait 1000
+
+# GO inicia criação de grupo
+action go_device wifi_direct create_group {
+    group_name = "TestGroup"
+    passphrase = "password123"
+    channel = 1
+    persistent = true
+}
+
+wait 2000
+
+# Verificar que GO criou o grupo
+check go_device group_state {
+    is_group_owner = true
+    group_formed = true
+}
+
+# Clientes se conectam ao grupo
+action client_a wifi_direct discover_groups
+wait 1000
+
+action client_a wifi_direct join_group {
+    group_mac = go_device.mac
+    passphrase = "password123"
+}
+
+wait 1500
+
+# Verificar que cliente A se conectou
+check client_a group_state {
+    group_connected = true
+    group_owner = go_device.mac
+}
+
+# Clientes B e C se conectam
+action client_b wifi_direct discover_groups
+action client_c wifi_direct discover_groups
+wait 1000
+
+action client_b wifi_direct join_group {
+    group_mac = go_device.mac
+    passphrase = "password123"
+}
+
+action client_c wifi_direct join_group {
+    group_mac = go_device.mac
+    passphrase = "password123"
+}
+
+wait 2000
+
+# Verificar que grupo está completo
+check go_device group_members {
+    count = 3  # 3 clientes
+}
+
+check client_a group_members {
+    count >= 1  # Pelo menos GO
+}
+
+check client_b group_members {
+    count >= 1
+}
+
+check client_c group_members {
+    count >= 1
+}
+
+# Simular desconexão de cliente
+action client_c wifi_direct disconnect
+
+wait 1500
+
+# Verificar que membro foi removido
+check go_device group_members {
+    count = 2  # 2 clientes restantes
+}
+
+# Cleanup
+action client_a wifi_direct leave_group
+action client_b wifi_direct leave_group
+action go_device wifi_direct dissolve_group
+
+wait 1000
+
+action go_device wifi_direct disable
+action client_a wifi_direct disable
+action client_b wifi_direct disable
+action client_c wifi_direct disable
+
+end scenario

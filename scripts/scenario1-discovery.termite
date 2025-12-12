@@ -1,0 +1,113 @@
+# Scenario 1: Beacon Discovery
+# Testa descoberta de múltiplos beacons WiFi Direct
+# 
+# Este cenário simula:
+# - 1 beacon principal transmitindo
+# - 3 clientes descobrindo o beacon
+# - Coleta de dados de RSSI e força de sinal
+
+begin scenario discovery_beacons
+
+# Configurar 4 dispositivos
+declare device beacon {
+    mac = aa:bb:cc:dd:ee:01
+    ip = 192.168.49.1
+    port = 8765
+    role = discoverable
+}
+
+declare device client1 {
+    mac = aa:bb:cc:dd:ee:02
+    ip = 192.168.49.2
+    port = 8766
+    role = scanner
+}
+
+declare device client2 {
+    mac = aa:bb:cc:dd:ee:03
+    ip = 192.168.49.3
+    port = 8767
+    role = scanner
+}
+
+declare device client3 {
+    mac = aa:bb:cc:dd:ee:04
+    ip = 192.168.49.4
+    port = 8768
+    role = scanner
+}
+
+# Iniciar beacon
+action beacon wifi_direct enable {
+    mode = discoverable
+    frequency = 2412
+    tx_power = 10
+}
+
+# Iniciar clientes
+action client1 wifi_direct enable {
+    mode = scanner
+    frequency = 2412
+}
+
+action client2 wifi_direct enable {
+    mode = scanner
+    frequency = 2412
+}
+
+action client3 wifi_direct enable {
+    mode = scanner
+    frequency = 2412
+}
+
+# Aguardar inicialização
+wait 2000
+
+# Cliente 1 faz scanning
+action client1 wifi_direct start_discovery
+wait 3000
+
+# Verificar que cliente 1 descobriu o beacon
+check client1 discovery_peers {
+    count >= 1
+    contains beacon.mac
+}
+
+# Cliente 2 faz scanning
+action client2 wifi_direct start_discovery
+wait 3000
+
+# Verificar que cliente 2 descobriu o beacon
+check client2 discovery_peers {
+    count >= 1
+    contains beacon.mac
+}
+
+# Cliente 3 faz scanning
+action client3 wifi_direct start_discovery
+wait 3000
+
+# Verificar que cliente 3 descobriu o beacon
+check client3 discovery_peers {
+    count >= 1
+    contains beacon.mac
+}
+
+# Parar descoberta
+action client1 wifi_direct stop_discovery
+action client2 wifi_direct stop_discovery
+action client3 wifi_direct stop_discovery
+
+# Coletar estatísticas
+metric discovery_stats {
+    total_peers_discovered = client1.peers + client2.peers + client3.peers
+    avg_rssi = average(client1.rssi, client2.rssi, client3.rssi)
+}
+
+# Desabilitar WiFi Direct
+action beacon wifi_direct disable
+action client1 wifi_direct disable
+action client2 wifi_direct disable
+action client3 wifi_direct disable
+
+end scenario

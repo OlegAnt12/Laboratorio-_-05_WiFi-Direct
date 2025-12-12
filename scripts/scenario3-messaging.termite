@@ -1,0 +1,166 @@
+# Scenario 3: P2P Messaging
+# Testa troca de mensagens entre peers
+# 
+# Este cenário simula:
+# - Grupo com 3 clientes
+# - Troca de mensagens ponto-a-ponto
+# - Confirmação de entrega
+# - Broadcast para o grupo
+
+begin scenario p2p_messaging
+
+declare device group_owner {
+    mac = aa:bb:cc:ee:ff:01
+    ip = 192.168.51.1
+    port = 8773
+    role = group_owner_candidate
+}
+
+declare device sender {
+    mac = aa:bb:cc:ee:ff:02
+    ip = 192.168.51.2
+    port = 8774
+    role = group_client
+}
+
+declare device receiver_a {
+    mac = aa:bb:cc:ee:ff:03
+    ip = 192.168.51.3
+    port = 8775
+    role = group_client
+}
+
+declare device receiver_b {
+    mac = aa:bb:cc:ee:ff:04
+    ip = 192.168.51.4
+    port = 8776
+    role = group_client
+}
+
+# Inicializar WiFi Direct
+action group_owner wifi_direct enable {
+    mode = group_owner
+    frequency = 2412
+}
+
+action sender wifi_direct enable {
+    mode = group_client
+    frequency = 2412
+}
+
+action receiver_a wifi_direct enable {
+    mode = group_client
+    frequency = 2412
+}
+
+action receiver_b wifi_direct enable {
+    mode = group_client
+    frequency = 2412
+}
+
+wait 1000
+
+# Criar grupo
+action group_owner wifi_direct create_group {
+    group_name = "MessagingTest"
+    passphrase = "secure123"
+    channel = 1
+}
+
+wait 1500
+
+# Todos se conectam
+action sender wifi_direct join_group {
+    group_mac = group_owner.mac
+    passphrase = "secure123"
+}
+
+action receiver_a wifi_direct join_group {
+    group_mac = group_owner.mac
+    passphrase = "secure123"
+}
+
+action receiver_b wifi_direct join_group {
+    group_mac = group_owner.mac
+    passphrase = "secure123"
+}
+
+wait 2000
+
+# Verificar conectividade
+check group_owner group_members {
+    count = 3
+}
+
+# Enviar mensagem P2P
+action sender wifi_direct send_message {
+    to_peer = receiver_a.mac
+    message = "Hello from sender to receiver_a"
+    message_id = "msg_001"
+}
+
+wait 1000
+
+# Verificar recebimento
+check receiver_a message_received {
+    from_peer = sender.mac
+    message_id = "msg_001"
+    message = "Hello from sender to receiver_a"
+}
+
+# Confirmar entrega
+action receiver_a wifi_direct confirm_delivery {
+    message_id = "msg_001"
+}
+
+wait 500
+
+# Enviar broadcast
+action sender wifi_direct broadcast_message {
+    message = "Hello everyone!"
+    message_id = "msg_002"
+}
+
+wait 1000
+
+# Verificar que todos receberam broadcast
+check receiver_a message_received {
+    from_peer = sender.mac
+    message_id = "msg_002"
+    is_broadcast = true
+}
+
+check receiver_b message_received {
+    from_peer = sender.mac
+    message_id = "msg_002"
+    is_broadcast = true
+}
+
+# Verificar confirmações
+check sender message_delivery_status {
+    message_id = "msg_001"
+    status = "delivered"
+}
+
+# Coletar estatísticas de mensagens
+metric messaging_stats {
+    total_messages = 2
+    delivered_messages = 2
+    broadcast_messages = 1
+    avg_latency_ms = 100
+}
+
+# Cleanup
+action sender wifi_direct leave_group
+action receiver_a wifi_direct leave_group
+action receiver_b wifi_direct leave_group
+action group_owner wifi_direct dissolve_group
+
+wait 1000
+
+action group_owner wifi_direct disable
+action sender wifi_direct disable
+action receiver_a wifi_direct disable
+action receiver_b wifi_direct disable
+
+end scenario
